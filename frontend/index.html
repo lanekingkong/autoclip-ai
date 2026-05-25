@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoClip AI - Web Interface</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --gray-light: #e5e7eb;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: var(--dark);
+            color: white;
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+        
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .logo span {
+            color: var(--primary);
+        }
+        
+        .status-badge {
+            background: var(--success);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        main {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: 800px;
+        }
+        
+        .sidebar {
+            background: var(--light);
+            padding: 30px;
+            border-right: 1px solid var(--gray-light);
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--dark);
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background: var(--gray-light);
+        }
+        
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .nav-item i {
+            font-size: 1.2rem;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .video-creation-form {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        textarea, select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--gray-light);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        textarea:focus, select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .platform-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .platform-tag {
+            background: var(--gray-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .platform-tag:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .platform-tag.selected {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background: var(--gray-light);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--gray);
+            color: white;
+        }
+        
+        .progress-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: var(--gray-light);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 5px;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        
+        .agent-status {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .agent-card {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .agent-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .agent-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .agent-status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-ready {
+            background: var(--success);
+            color: white;
+        }
+        
+        .status-processing {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .status-error {
+            background: var(--danger);
+            color: white;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 20px 40px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .agent-status {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                <h1>AutoClip<span>AI</span></h1>
+            </div>
+            <div class="status-badge">
+                <i class="fas fa-check-circle"></i> System Ready
+            </div>
+        </header>
+        
+        <main>
+            <nav class="sidebar">
+                <div class="nav-item active">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Create Video</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>My Projects</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-puzzle-piece"></i>
+                    <span>Plugins</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Help & Docs</span>
+                </div>
+            </nav>
+            
+            <div class="content">
+                <h2 class="section-title">
+                    <i class="fas fa-magic"></i> Create AI Video
+                </h2>
+                
+                <div class="video-creation-form">
+                    <div class="form-group">
+                        <label for="video-prompt">
+                            <i class="fas fa-comment-dots"></i> Describe Your Video
+                        </label>
+                        <textarea id="video-prompt" placeholder="Example: Create a 3-minute tech review of the latest wireless headphones. Include unboxing, sound test, and final verdict..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="video-style">
+                            <i class="fas fa-palette"></i> Video Style
+                        </label>
+                        <select id="video-style">
+                            <option value="tech_product">Tech Product Review</option>
+                            <option value="travel_vlog">Travel Vlog</option>
+                            <option value="social_media_ad">Social Media Ad</option>
+                            <option value="explainer">Explainer Video</option>
+                            <option value="brand_story">Brand Story</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-share-alt"></i> Target Platforms
+                        </label>
+                        <div class="platform-tags">
+                            <div class="platform-tag selected" data-platform="youtube">
+                                <i class="fab fa-youtube"></i> YouTube
+                            </div>
+                            <div class="platform-tag" data-platform="tiktok">
+                                <i class="fab fa-tiktok"></i> TikTok
+                            </div>
+                            <div class="platform-tag" data-platform="bilibili">
+                                <i class="fas fa-play-circle"></i> Bilibili
+                            </div>
+                            <div class="platform-tag" data-platform="douyin">
+                                <i class="fas fa-music"></i> Douyin
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="video-duration">
+                            <i class="fas fa-clock"></i> Duration (minutes)
+                        </label>
+                        <input type="range" id="video-duration" min="0.5" max="30" step="0.5" value="3">
+                        <div style="text-align: center; margin-top: 10px;">
+                            <span id="duration-value">3.0 minutes</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="create-video-btn">
+                            <i class="fas fa-play"></i> Create Video
+                        </button>
+                        <button class="btn btn-secondary" id="advanced-settings-btn">
+                            <i class="fas fa-sliders-h"></i> Advanced Settings
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="progress-section" id="progress-section" style="display: none;">
+                    <h3 class="section-title">
+                        <i class="fas fa-spinner fa-spin"></i> Video Creation in Progress
+                    </h3>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between;">
+                        <span id="progress-text">0% Complete</span>
+                        <span id="current-stage">Initializing...</span>
+                    </div>
+                    
+                    <h4 style="margin-top: 30px; margin-bottom: 15px;">AI Agents Status</h4>
+                    <div class="agent-status">
+                        <div class="agent-card">
+                            <div class="agent-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <div class="agent-name">Director</div>
+                            <div class="agent-status-badge status-ready">Ready</div>
+                        </div>
+                        
+                        <div class="agent-card">
+                            <div class="agent-icon">
+                                <i class="fas fa-scroll"></i>
+                            </div>
+                            <div class="agent-name">Script Writer</div>
+                            <div class="agent-status-badge status-ready">Ready</div>
+                        </div>
+                        
+                        <div class="agent-card">
+                            <div class="agent-icon">
+                                <i class="fas fa-images"></i>
+                            </div>
+                            <div class="agent-name">Material Collector</div>
+                            <div class="agent-status-badge status-ready">Ready</div>
+                        </div>
+                        
+                        <div class="agent-card">
+                            <div class="agent-icon">
+                                <i class="fas fa-cut"></i>
+                            </div>
+                            <div class="agent-name">Video Editor</div>
+                            <div class="agent-status-badge status-ready">Ready</div>
+                        </div>
+                        
+                        <div class="agent-card">
+                            <div class="agent-icon">
+                                <i class="fas fa-check-double"></i>
+                            </div>
+                            <div class="agent-name">Quality Checker</div>
+                            <div class="agent-status-badge status-ready">Ready</div>
+                        </div>
+                        
+                        <div class="agent-card">
+                            <div class="agent-icon">
+                                <i class="fas fa-upload"></i>
+                            </div>
+                            <div class="agent-name">Publisher</div>
+                            <div class="agent-status-badge status-ready">Ready</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>AutoClip AI v1.0.0 | Multi-Agent Video Production System | © 2026</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Duration slider
+        const durationSlider = document.getElementById('video-duration');
+        const durationValue = document.getElementById('duration-value');
+        
+        durationSlider.addEventListener('input', function() {
+            durationValue.textContent = `${this.value} minutes`;
+        });
+        
+        // Platform tags selection
+        const platformTags = document.querySelectorAll('.platform-tag');
+        platformTags.forEach(tag => {
+            tag.addEventListener('click', function() {
+                this.classList.toggle('selected');
+            });
+        });
+        
+        // Create video button
+        const createBtn = document.getElementById('create-video-btn');
+        const progressSection = document.getElementById('progress-section');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const currentStage = document.getElementById('current-stage');
+        
+        createBtn.addEventListener('click', function() {
+            const prompt = document.getElementById('video-prompt').value;
+            if (!prompt.trim()) {
+                alert('Please describe your video idea!');
+                return;
+            }
+            
+            // Show progress section
+            progressSection.style.display = 'block';
+            createBtn.disabled = true;
+            createBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+            
+            // Simulate progress
+            let progress = 0;
+            const stages = [
+                'Analyzing creative vision...',
+                'Writing production script...',
+                'Collecting video assets...',
+                'Editing video...',
+                'Quality checking...',
+                'Publishing...',
+                'Complete!'
+            ];
+            
+            const interval = setInterval(() => {
+                progress += 1;
+                if (progress > 100) {
+                    clearInterval(interval);
+                    progressFill.style.width = '100%';
+                    progressText.textContent = '100% Complete';
+                    currentStage.textContent = 'Video created successfully!';
+                    createBtn.disabled = false;
+                    createBtn.innerHTML = '<i class="fas fa-play"></i> Create Another Video';
+                    
+                    // Show success message
+                    setTimeout(() => {
+                        alert('🎬 Video created successfully! Check your projects page.');
+                    }, 500);
+                    return;
+                }
+                
+                progressFill.style.width = `${progress}%`;
+                progressText.textContent = `${progress}% Complete`;
+                
+                // Update stage every ~15%
+                if (progress % 15 === 0) {
+                    const stageIndex = Math.min(Math.floor(progress / 15), stages.length - 1);
+                    currentStage.textContent = stages[stageIndex];
+                    
+                    // Update agent status
+                    const agentCards = document.querySelectorAll('.agent-card');
+                    if (stageIndex < agentCards.length) {
+                        const badge = agentCards[stageIndex].querySelector('.agent-status-badge');
+                        badge.className = 'agent-status-badge status-processing';
+                        badge.textContent = 'Processing';
+                    }
+                    
+                    if (stageIndex > 0 && stageIndex - 1 < agentCards.length) {
+                        const prevBadge = agentCards[stageIndex - 1].querySelector('.agent-status-badge');
+                        prevBadge.className = 'agent-status-badge status-ready';
+                        prevBadge.textContent = 'Complete';
+                    }
+                }
+            }, 100);
+        });
+        
+        // Advanced settings button
+        document.getElementById('advanced-settings-btn').addEventListener('click', function() {
+            alert('Advanced settings: Aspect ratio, music style, color grading, subtitles, etc.');
+        });
+        
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                navItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                // In a real app, this would load different content
+                const section = this.querySelector('span').textContent;
+                alert(`Loading ${section} section...`);
+            });
+        });
+    </script>
+</body>
+</html>

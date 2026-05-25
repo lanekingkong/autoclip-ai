@@ -1,0 +1,90 @@
+# AutoClip AI - .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual Environment
+venv/
+env/
+.venv/
+.env
+*.env
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Project Specific
+output/
+cache/
+temp/
+logs/
+*.log
+autoclip_workspace/
+
+# Videos (too large for git)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.flv
+*.wmv
+!examples/*.mp4
+
+# Large assets
+*.pkl
+*.h5
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.bin
+
+# Test
+.pytest_cache/
+.tox/
+.coverage
+htmlcov/
+*.coverage.*
+
+# MyPy
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Secrets
+*.pem
+*.key
+*.crt
+secrets/
+credentials/
